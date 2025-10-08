@@ -8,6 +8,7 @@ const FormTextarea = ({
   rules = {}, 
   error,
   rows = 4,
+  defaultValue = '',
   ...props 
 }) => {
   return (
@@ -17,6 +18,7 @@ const FormTextarea = ({
         name={name}
         control={control}
         rules={rules}
+        defaultValue={defaultValue}
         render={({ field }) => (
           <textarea
             {...field}

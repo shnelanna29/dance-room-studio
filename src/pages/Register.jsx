@@ -10,7 +10,13 @@ const Register = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
   const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm({
-    resolver: yupResolver(registerSchema)
+    resolver: yupResolver(registerSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+      phone: '',
+      password: ''
+    }
   });
 
   const onSubmit = async (data) => {

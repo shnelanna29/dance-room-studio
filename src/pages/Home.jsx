@@ -4,54 +4,54 @@ import { useNavigate } from 'react-router-dom';
 const Home = () => {
   const navigate = useNavigate();
 
-  // Данные для танцевальных направлений
+  // Данные для танцевальных направлений с локальными цветами вместо изображений
   const danceDirections = [
     {
       id: 1,
       title: "Хип-Хоп",
-      image: "https://images.unsplash.com/photo-1518611012118-696072aa579a?w=300&h=200&fit=crop",
+      color: "#FF6B6B",
       description: "Энергичный уличный стиль с элементами брейк-данса"
     },
     {
       id: 2,
       title: "Латина",
-      image: "https://images.unsplash.com/photo-1578319439584-104c94d37305?w=300&h=200&fit=crop",
+      color: "#4ECDC4",
       description: "Страстные латиноамериканские ритмы"
     },
     {
       id: 3,
       title: "Сальса",
-      image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=300&h=200&fit=crop",
+      color: "#45B7D1",
       description: "Зажигательный кубинский танец"
     },
     {
       id: 4,
       title: "Бачата",
-      image: "https://images.unsplash.com/photo-1508700929628-666bc8bd84ea?w=300&h=200&fit=crop",
+      color: "#96CEB4",
       description: "Романтический танец из Доминиканы"
     },
     {
       id: 5,
       title: "Танго",
-      image: "https://images.unsplash.com/photo-1506003096110-faa2338ee70d?w=300&h=200&fit=crop",
+      color: "#FFEAA7",
       description: "Страстный аргентинский танец"
     },
     {
       id: 6,
       title: "Бальные",
-      image: "https://images.unsplash.com/photo-1461897104012-5e0d9ed0f2ef?w=300&h=200&fit=crop",
+      color: "#DDA0DD",
       description: "Классические парные танцы"
     },
     {
       id: 7,
       title: "Contemporary",
-      image: "https://images.unsplash.com/photo-1547153760-18fc86324498?w=300&h=200&fit=crop",
+      color: "#98D8C8",
       description: "Современная хореография"
     },
     {
       id: 8,
       title: "Брейк-Данс",
-      image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&h=200&fit=crop",
+      color: "#F7DC6F",
       description: "Акробатические элементы и power moves"
     }
   ];
@@ -82,8 +82,13 @@ const Home = () => {
             <div className="directions-carousel">
               {danceDirections.map(direction => (
                 <div key={direction.id} className="direction-card">
-                  <div className="direction-image">
-                    <img src={direction.image} alt={direction.title} />
+                  <div 
+                    className="direction-image"
+                    style={{ backgroundColor: direction.color }}
+                  >
+                    <div className="direction-icon">
+                      💃
+                    </div>
                     <div className="direction-overlay">
                       <button className="btn btn-outline">Подробнее</button>
                     </div>

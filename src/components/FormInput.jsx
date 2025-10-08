@@ -8,6 +8,7 @@ const FormInput = ({
   type = 'text', 
   rules = {}, 
   error,
+  defaultValue = '',
   ...props 
 }) => {
   return (
@@ -17,6 +18,7 @@ const FormInput = ({
         name={name}
         control={control}
         rules={rules}
+        defaultValue={defaultValue}
         render={({ field }) => (
           <input
             {...field}

@@ -1,49 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { scheduleAPI, bookingsAPI } from '../api/api';
 
 const Schedule = () => {
   const { user, isAuthenticated } = useAuth();
   const [selectedClass, setSelectedClass] = useState(null);
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [bookedClasses, setBookedClasses] = useState([]);
-
-  // Расписание на неделю
-  const weeklySchedule = {
-    monday: [
-      { id: 1, time: '18:00-19:00', name: 'Хип-Хоп (Начинающие)', teacher: 'Максим Петров', level: 'Начинающий', spots: 8 },
-      { id: 2, time: '19:00-20:00', name: 'Сальса', teacher: 'Анна Иванова', level: 'Средний', spots: 6 },
-      { id: 3, time: '20:00-21:00', name: 'Бальные танцы', teacher: 'Елена Смирнова', level: 'Продвинутый', spots: 4 }
-    ],
-    tuesday: [
-      { id: 4, time: '18:00-19:00', name: 'Латина', teacher: 'Анна Иванова', level: 'Начинающий', spots: 10 },
-      { id: 5, time: '19:00-20:00', name: 'Contemporary', teacher: 'Дарья Козлова', level: 'Средний', spots: 7 },
-      { id: 6, time: '20:00-21:00', name: 'Бачата', teacher: 'Анна Иванова', level: 'Начинающий', spots: 8 }
-    ],
-    wednesday: [
-      { id: 7, time: '18:00-19:00', name: 'Брейк-Данс', teacher: 'Максим Петров', level: 'Средний', spots: 5 },
-      { id: 8, time: '19:00-20:00', name: 'Танго', teacher: 'Елена Смирнова', level: 'Продвинутый', spots: 6 },
-      { id: 9, time: '20:00-21:00', name: 'Хип-Хоп (Продвинутые)', teacher: 'Максим Петров', level: 'Продвинутый', spots: 4 }
-    ],
-    thursday: [
-      { id: 10, time: '18:00-19:00', name: 'Сальса (Продвинутые)', teacher: 'Анна Иванова', level: 'Продвинутый', spots: 5 },
-      { id: 11, time: '19:00-20:00', name: 'Латина', teacher: 'Анна Иванова', level: 'Средний', spots: 8 },
-      { id: 12, time: '20:00-21:00', name: 'Бальные танцы', teacher: 'Елена Смирнова', level: 'Начинающий', spots: 10 }
-    ],
-    friday: [
-      { id: 13, time: '18:00-19:00', name: 'Бачата', teacher: 'Анна Иванова', level: 'Средний', spots: 7 },
-      { id: 14, time: '19:00-20:00', name: 'Contemporary', teacher: 'Дарья Козлова', level: 'Продвинутый', spots: 5 },
-      { id: 15, time: '20:00-21:00', name: 'Танго', teacher: 'Елена Смирнова', level: 'Средний', spots: 6 }
-    ],
-    saturday: [
-      { id: 16, time: '11:00-12:00', name: 'Детская хореография', teacher: 'Дарья Козлова', level: 'Дети', spots: 12 },
-      { id: 17, time: '12:00-13:00', name: 'Хип-Хоп', teacher: 'Максим Петров', level: 'Начинающий', spots: 10 },
-      { id: 18, time: '13:00-14:00', name: 'Сальса', teacher: 'Анна Иванова', level: 'Начинающий', spots: 8 }
-    ],
-    sunday: [
-      { id: 19, time: '11:00-12:00', name: 'Йога для танцоров', teacher: 'Дарья Козлова', level: 'Все уровни', spots: 15 },
-      { id: 20, time: '12:00-13:00', name: 'Стретчинг', teacher: 'Елена Смирнова', level: 'Все уровни', spots: 12 }
-    ]
-  };
+  const [schedule, setSchedule] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const days = [
     { key: 'monday', name: 'Понедельник' },
@@ -55,8 +21,44 @@ const Schedule = () => {
     { key: 'sunday', name: 'Воскресенье' }
   ];
 
+  useEffect(() => {
+    loadSchedule();
+    if (user && user.id) {
+      loadBookings();
+    }
+  }, [user]);
+
+  const loadSchedule = async () => {
+    try {
+      setLoading(true);
+      const scheduleData = await scheduleAPI.getSchedule();
+      setSchedule(Array.isArray(scheduleData) ? scheduleData : []);
+    } catch (error) {
+      console.error('Error loading schedule:', error);
+      setError('Ошибка загрузки расписания');
+      setSchedule([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadBookings = async () => {
+    if (!user || !user.id) {
+      setBookedClasses([]);
+      return;
+    }
+    
+    try {
+      const bookings = await bookingsAPI.getBookings(user.id);
+      setBookedClasses(Array.isArray(bookings) ? bookings : []);
+    } catch (error) {
+      console.error('Error loading bookings:', error);
+      setBookedClasses([]);
+    }
+  };
+
   const handleBookClass = (classItem) => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !user) {
       alert('Для записи на занятия необходимо войти в систему');
       return;
     }
@@ -64,29 +66,42 @@ const Schedule = () => {
     setShowBookingModal(true);
   };
 
-  const confirmBooking = () => {
-    if (selectedClass) {
-      const booking = {
-        ...selectedClass,
-        bookingDate: new Date().toLocaleDateString(),
-        bookingId: Date.now()
-      };
-      setBookedClasses(prev => [...prev, booking]);
-      
-      // Сохраняем в localStorage
-      const userBookings = JSON.parse(localStorage.getItem('danceroom_bookings') || '[]');
-      userBookings.push(booking);
-      localStorage.setItem('danceroom_bookings', JSON.stringify(userBookings));
-      
-      setShowBookingModal(false);
-      setSelectedClass(null);
-      alert('Вы успешно записались на занятие!');
+  const confirmBooking = async () => {
+    if (selectedClass && user && user.id) {
+      try {
+        const bookingData = {
+          ...selectedClass,
+          userId: user.id,
+          userName: user.name || user.email,
+          bookingDate: new Date().toISOString()
+        };
+        
+        await bookingsAPI.createBooking(bookingData);
+        await loadBookings();
+        
+        setShowBookingModal(false);
+        setSelectedClass(null);
+        alert('Вы успешно записались на занятие!');
+      } catch (error) {
+        console.error('Booking error:', error);
+        alert('Ошибка при записи на занятие: ' + error.message);
+      }
     }
   };
 
   const isClassBooked = (classId) => {
-    return bookedClasses.some(booking => booking.id === classId);
+    return Array.isArray(bookedClasses) && bookedClasses.some(booking => 
+      booking.id === classId
+    );
   };
+
+  const getClassesByDay = (dayKey) => {
+    if (!Array.isArray(schedule)) return [];
+    return schedule.filter(classItem => classItem.day === dayKey);
+  };
+
+  if (loading) return <div className="loading">Загрузка расписания...</div>;
+  if (error) return <div className="error">{error}</div>;
 
   return (
     <div className="container">
@@ -94,32 +109,47 @@ const Schedule = () => {
         <h1>Расписание занятий</h1>
         <p className="page-subtitle">Выберите удобное время и запишитесь на занятие</p>
 
+        {!isAuthenticated && (
+          <div className="auth-warning">
+            <p>Для записи на занятия необходимо <a href="/login">войти в систему</a></p>
+          </div>
+        )}
+
         <div className="schedule-week">
-          {days.map(day => (
-            <div key={day.key} className="schedule-day">
-              <h3>{day.name}</h3>
-              <div className="classes-list">
-                {weeklySchedule[day.key].map(classItem => (
-                  <div key={classItem.id} className={`class-card ${isClassBooked(classItem.id) ? 'booked' : ''}`}>
-                    <div className="class-time">{classItem.time}</div>
-                    <div className="class-info">
-                      <h4>{classItem.name}</h4>
-                      <p className="class-teacher">Преподаватель: {classItem.teacher}</p>
-                      <p className="class-level">Уровень: {classItem.level}</p>
-                      <p className="class-spots">Места: {classItem.spots}</p>
+          {days.map(day => {
+            const dayClasses = getClassesByDay(day.key);
+            return (
+              <div key={day.key} className="schedule-day">
+                <h3>{day.name}</h3>
+                <div className="classes-list">
+                  {dayClasses.length > 0 ? (
+                    dayClasses.map(classItem => (
+                      <div key={classItem.id} className={`class-card ${isClassBooked(classItem.id) ? 'booked' : ''}`}>
+                        <div className="class-time">{classItem.time}</div>
+                        <div className="class-info">
+                          <h4>{classItem.name}</h4>
+                          <p className="class-teacher">Преподаватель: {classItem.teacher}</p>
+                          <p className="class-level">Уровень: {classItem.level}</p>
+                          <p className="class-spots">Места: {classItem.spots}</p>
+                        </div>
+                        <button 
+                          className={`btn ${isClassBooked(classItem.id) ? 'btn-secondary' : 'btn-primary'}`}
+                          onClick={() => handleBookClass(classItem)}
+                          disabled={isClassBooked(classItem.id) || !isAuthenticated}
+                        >
+                          {isClassBooked(classItem.id) ? 'Записан' : 'Записаться'}
+                        </button>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="no-classes">
+                      <p>На этот день занятий нет</p>
                     </div>
-                    <button 
-                      className={`btn ${isClassBooked(classItem.id) ? 'btn-secondary' : 'btn-primary'}`}
-                      onClick={() => handleBookClass(classItem)}
-                      disabled={isClassBooked(classItem.id)}
-                    >
-                      {isClassBooked(classItem.id) ? 'Записан' : 'Записаться'}
-                    </button>
-                  </div>
-                ))}
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Модальное окно подтверждения записи */}

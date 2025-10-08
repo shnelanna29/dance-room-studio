@@ -1,30 +1,54 @@
+// useApi.js - обновленный хук
 import { useState, useEffect } from 'react';
 
-export const useApi = (apiFunction, initialData = null, immediate = true) => {
-  const [data, setData] = useState(initialData);
-  const [loading, setLoading] = useState(false);
+export const useApi = (apiCall, dependencies = []) => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const execute = async (...args) => {
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const result = await apiCall();
+        if (mounted) {
+          setData(result);
+        }
+      } catch (err) {
+        if (mounted) {
+          console.error('API call error:', err);
+          setError(err.message || 'Произошла ошибка при загрузке данных');
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      mounted = false;
+    };
+  }, dependencies);
+
+  const refetch = async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await apiFunction(...args);
-      setData(response.data);
-      return response.data;
+      const result = await apiCall();
+      setData(result);
     } catch (err) {
-      setError(err.message || 'Something went wrong');
-      throw err;
+      console.error('API refetch error:', err);
+      setError(err.message || 'Произошла ошибка при загрузке данных');
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    if (immediate) {
-      execute();
-    }
-  }, []);
-
-  return { data, loading, error, execute, setData };
+  return { data, loading, error, refetch };
 };

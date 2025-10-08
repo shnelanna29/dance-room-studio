@@ -10,7 +10,11 @@ const Login = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm({
-    resolver: yupResolver(loginSchema)
+    resolver: yupResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: ''
+    }
   });
 
   const onSubmit = async (data) => {
